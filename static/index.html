@@ -451,7 +451,11 @@
 
       try {
         const data = await postJson('/api/generate-image', { prompt });
-        out.innerHTML = `<img src="${data.image_url}" alt="Generated image" />`;
+        const src = data.image_url || data.image_base64;
+        if (!src) {
+          throw new Error('No image data returned by API.');
+        }
+        out.innerHTML = `<img src="${src}" alt="Generated image" />`;
         setStatus('imageStatus', 'Image generated.', 'success');
       } catch (err) {
         out.textContent = 'Generated image will appear here.';
