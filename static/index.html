@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Content Toolkit</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1f2733;
+      --border: #2f3a49;
+      --text: #e6edf3;
+      --muted: #9ea7b3;
+      --primary: #28a7ff;
+      --primary-2: #1a7dbe;
+      --danger: #ef6464;
+      --success: #2ac97a;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "SF Pro Text", Tahoma, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(40, 167, 255, 0.15), transparent 40%),
+        radial-gradient(circle at 80% 5%, rgba(42, 201, 122, 0.12), transparent 38%),
+        var(--bg);
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1080px;
+      background: linear-gradient(180deg, rgba(22, 27, 34, 0.95), rgba(13, 17, 23, 0.98));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 26px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(40, 167, 255, 0.12), rgba(42, 201, 122, 0.05));
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      letter-spacing: 0.4px;
+    }
+
+    .header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 17, 23, 0.65);
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--primary-2);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(180deg, var(--primary), var(--primary-2));
+      border-color: transparent;
+      color: #ffffff;
+    }
+
+    .panel {
+      display: none;
+      padding: 24px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 1.3rem;
+    }
+
+    .panel p {
+      margin-top: 0;
+      margin-bottom: 16px;
+      color: var(--muted);
+    }
+
+    textarea,
+    input[type="text"],
+    select,
+    input[type="file"] {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    textarea:focus,
+    input[type="text"]:focus,
+    select:focus,
+    input[type="file"]:focus {
+      border-color: var(--primary);
+    }
+
+    textarea {
+      min-height: 180px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      margin-top: 6px;
+      border: none;
+      background: linear-gradient(180deg, var(--primary), var(--primary-2));
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 11px 16px;
+      border-radius: 10px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .status {
+      margin-top: 14px;
+      min-height: 22px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .status.success {
+      color: var(--success);
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: none;
+    }
+
+    .status.loading .spinner {
+      display: inline-block;
+    }
+
+    .output {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f141b;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      min-height: 80px;
+    }
+
+    .image-output {
+      margin-top: 14px;
+      min-height: 80px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #0f141b;
+    }
+
+    .image-output img {
+      max-width: 100%;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+      .header h1 {
+        font-size: 1.5rem;
+      }
+
+      .tabs {
+        gap: 6px;
+      }
+
+      .tab-btn {
+        flex: 1 1 calc(50% - 6px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="header">
+      <h1>AI Content Toolkit</h1>
+      <p>Summarize text, explain code, write emails, generate images, and chat with PDFs from one interface.</p>
+    </section>
+
+    <section class="tabs" id="tabs">
+      <button class="tab-btn active" data-tab="summarizer">Text Summarizer</button>
+      <button class="tab-btn" data-tab="explainer">Code Explainer</button>
+      <button class="tab-btn" data-tab="email">Email Writer</button>
+      <button class="tab-btn" data-tab="image">Image Generator</button>
+      <button class="tab-btn" data-tab="pdf">Chat with PDF</button>
+    </section>
+
+    <section class="panel active" id="summarizer">
+      <h2>Text Summarizer</h2>
+      <p>Paste long-form text to get a concise summary.</p>
+      <textarea id="sumText" placeholder="Paste text to summarize..."></textarea>
+      <button class="btn" id="sumBtn">Generate Summary</button>
+      <div class="status" id="sumStatus"><span class="spinner"></span><span></span></div>
+      <div class="output" id="sumOutput"></div>
+    </section>
+
+    <section class="panel" id="explainer">
+      <h2>Code Explainer</h2>
+      <p>Paste code and get a plain-English explanation.</p>
+      <textarea id="codeText" placeholder="Paste code here..."></textarea>
+      <button class="btn" id="codeBtn">Explain Code</button>
+      <div class="status" id="codeStatus"><span class="spinner"></span><span></span></div>
+      <div class="output" id="codeOutput"></div>
+    </section>
+
+    <section class="panel" id="email">
+      <h2>Email Writer</h2>
+      <p>Provide bullet points and choose a tone.</p>
+      <div class="row">
+        <textarea id="emailBullets" placeholder="- Mention project status&#10;- Request deadline extension&#10;- Thank the team"></textarea>
+        <select id="emailTone">
+          <option value="formal">Formal</option>
+          <option value="casual">Casual</option>
+          <option value="persuasive">Persuasive</option>
+        </select>
+      </div>
+      <button class="btn" id="emailBtn">Generate Email</button>
+      <div class="status" id="emailStatus"><span class="spinner"></span><span></span></div>
+      <div class="output" id="emailOutput"></div>
+    </section>
+
+    <section class="panel" id="image">
+      <h2>Image Generator</h2>
+      <p>Describe an image and generate it with DALL-E 3.</p>
+      <input type="text" id="imagePrompt" placeholder="A cinematic sunrise over a floating city, ultra-detailed" />
+      <button class="btn" id="imageBtn">Generate Image</button>
+      <div class="status" id="imageStatus"><span class="spinner"></span><span></span></div>
+      <div class="image-output" id="imageOutput">Generated image will appear here.</div>
+    </section>
+
+    <section class="panel" id="pdf">
+      <h2>Chat with PDF</h2>
+      <p>Upload a PDF and ask a question based on its content.</p>
+      <div class="row">
+        <input type="file" id="pdfFile" accept="application/pdf" />
+        <input type="text" id="pdfQuestion" placeholder="Ask a question about the uploaded PDF..." />
+      </div>
+      <button class="btn" id="pdfBtn">Ask PDF</button>
+      <div class="status" id="pdfStatus"><span class="spinner"></span><span></span></div>
+      <div class="output" id="pdfOutput"></div>
+    </section>
+  </main>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab-btn');
+    const panels = document.querySelectorAll('.panel');
+
+    tabs.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(btn.dataset.tab).classList.add('active');
+      });
+    });
+
+    function setStatus(id, message, type = 'idle') {
+      const el = document.getElementById(id);
+      const msg = el.querySelector('span:last-child');
+      el.classList.remove('error', 'success', 'loading');
+      msg.textContent = message || '';
+
+      if (type === 'error') {
+        el.classList.add('error');
+      } else if (type === 'success') {
+        el.classList.add('success');
+      } else if (type === 'loading') {
+        el.classList.add('loading');
+      }
+    }
+
+    async function postJson(url, body) {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.detail || 'Request failed.');
+      }
+      return data;
+    }
+
+    document.getElementById('sumBtn').addEventListener('click', async () => {
+      const text = document.getElementById('sumText').value.trim();
+      const out = document.getElementById('sumOutput');
+
+      if (!text) {
+        setStatus('sumStatus', 'Please enter text to summarize.', 'error');
+        return;
+      }
+
+      setStatus('sumStatus', 'Generating summary...', 'loading');
+      out.textContent = '';
+
+      try {
+        const data = await postJson('/api/summarize', { text });
+        out.textContent = data.summary;
+        setStatus('sumStatus', 'Summary ready.', 'success');
+      } catch (err) {
+        setStatus('sumStatus', err.message, 'error');
+      }
+    });
+
+    document.getElementById('codeBtn').addEventListener('click', async () => {
+      const code = document.getElementById('codeText').value.trim();
+      const out = document.getElementById('codeOutput');
+
+      if (!code) {
+        setStatus('codeStatus', 'Please enter code to explain.', 'error');
+        return;
+      }
+
+      setStatus('codeStatus', 'Explaining code...', 'loading');
+      out.textContent = '';
+
+      try {
+        const data = await postJson('/api/explain-code', { code });
+        out.textContent = data.explanation;
+        setStatus('codeStatus', 'Explanation ready.', 'success');
+      } catch (err) {
+        setStatus('codeStatus', err.message, 'error');
+      }
+    });
+
+    document.getElementById('emailBtn').addEventListener('click', async () => {
+      const bullets = document.getElementById('emailBullets').value.trim();
+      const tone = document.getElementById('emailTone').value;
+      const out = document.getElementById('emailOutput');
+
+      if (!bullets) {
+        setStatus('emailStatus', 'Please enter bullet points.', 'error');
+        return;
+      }
+
+      setStatus('emailStatus', 'Writing email...', 'loading');
+      out.textContent = '';
+
+      try {
+        const data = await postJson('/api/write-email', { bullets, tone });
+        out.textContent = data.email;
+        setStatus('emailStatus', 'Email generated.', 'success');
+      } catch (err) {
+        setStatus('emailStatus', err.message, 'error');
+      }
+    });
+
+    document.getElementById('imageBtn').addEventListener('click', async () => {
+      const prompt = document.getElementById('imagePrompt').value.trim();
+      const out = document.getElementById('imageOutput');
+
+      if (!prompt) {
+        setStatus('imageStatus', 'Please enter an image prompt.', 'error');
+        return;
+      }
+
+      setStatus('imageStatus', 'Generating image...', 'loading');
+      out.textContent = '';
+
+      try {
+        const data = await postJson('/api/generate-image', { prompt });
+        out.innerHTML = `<img src="${data.image_url}" alt="Generated image" />`;
+        setStatus('imageStatus', 'Image generated.', 'success');
+      } catch (err) {
+        out.textContent = 'Generated image will appear here.';
+        setStatus('imageStatus', err.message, 'error');
+      }
+    });
+
+    document.getElementById('pdfBtn').addEventListener('click', async () => {
+      const fileInput = document.getElementById('pdfFile');
+      const question = document.getElementById('pdfQuestion').value.trim();
+      const out = document.getElementById('pdfOutput');
+      const file = fileInput.files[0];
+
+      if (!file) {
+        setStatus('pdfStatus', 'Please choose a PDF file.', 'error');
+        return;
+      }
+      if (!question) {
+        setStatus('pdfStatus', 'Please enter a question.', 'error');
+        return;
+      }
+
+      setStatus('pdfStatus', 'Reading PDF and generating answer...', 'loading');
+      out.textContent = '';
+
+      const formData = new FormData();
+      formData.append('pdf', file);
+      formData.append('question', question);
+
+      try {
+        const res = await fetch('/api/chat-pdf', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || 'PDF chat failed.');
+        }
+
+        out.textContent = data.answer;
+        setStatus('pdfStatus', 'Answer ready.', 'success');
+      } catch (err) {
+        setStatus('pdfStatus', err.message, 'error');
+      }
+    });
+  </script>
+</body>
+</html>
