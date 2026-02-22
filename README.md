@@ -1,18 +1,24 @@
 # AI Content Toolkit
 
-A complete FastAPI + vanilla HTML/CSS/JS web app with five AI tools:
+A production-ready FastAPI + vanilla HTML/CSS/JS web app with five AI tools:
 
 - Text Summarizer
 - Code Explainer
 - Email Writer
-- Image Generator (DALL-E 3)
+- Image Generator
 - Chat with PDF (PyMuPDF text extraction + Q&A)
+
+The app supports configurable AI providers with the same API and UI:
+
+- OpenAI (`AI_PROVIDER=openai`)
+- Hugging Face (`AI_PROVIDER=huggingface`)
 
 ## Project Structure
 
 ```text
 ai-toolkit/
   main.py
+  logger_wrapper.py
   requirements.txt
   README.md
   .env.example
@@ -23,17 +29,19 @@ ai-toolkit/
 ## Requirements
 
 - Python 3.10+
-- OpenAI API key
+- Provider API credentials:
+  - OpenAI key for `openai`
+  - Hugging Face token for `huggingface`
 
 ## Setup
 
-1. Open a terminal in the project folder:
+1. Open terminal in the project:
 
 ```bash
 cd C:\Users\ajsco\Downloads\personal_projects\ai-toolkit
 ```
 
-2. Create and activate a virtual environment:
+2. Create and activate virtual environment:
 
 ```bash
 python -m venv .venv
@@ -46,50 +54,55 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-4. Set your API key:
-
-- Copy `.env.example` to `.env`
-- Replace `your-key-here` with your actual key
-
-PowerShell example:
+4. Create env file:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-## Run
+5. Configure provider in `.env`:
 
-Start the server with:
+- For OpenAI:
+  - `AI_PROVIDER=openai`
+  - `OPENAI_API_KEY=...`
+- For Hugging Face:
+  - `AI_PROVIDER=huggingface`
+  - `HF_TOKEN=...`
+
+## Run
 
 ```bash
 uvicorn main:app --reload --port 8000
 ```
 
-Then open:
+Open:
 
 - http://127.0.0.1:8000
 
-## API Endpoints
+## Endpoints
 
 - `POST /api/summarize`
-  - JSON body: `{ "text": "..." }`
+  - JSON: `{ "text": "..." }`
 
 - `POST /api/explain-code`
-  - JSON body: `{ "code": "..." }`
+  - JSON: `{ "code": "..." }`
 
 - `POST /api/write-email`
-  - JSON body: `{ "bullets": "...", "tone": "formal|casual|persuasive" }`
+  - JSON: `{ "bullets": "...", "tone": "formal|casual|persuasive" }`
 
 - `POST /api/generate-image`
-  - JSON body: `{ "prompt": "..." }`
+  - JSON: `{ "prompt": "..." }`
+  - Response (OpenAI): `{ "image_url": "..." }`
+  - Response (HF): `{ "image_base64": "data:image/png;base64,..." }`
 
 - `POST /api/chat-pdf`
-  - `multipart/form-data`
-  - fields: `pdf` (file), `question` (text)
+  - multipart form-data fields:
+  - `pdf` file
+  - `question` text
 
 ## Notes
 
-- `OPENAI_API_KEY` is read from environment variables (via `.env`).
-- Frontend is a single `static/index.html` with embedded CSS/JS.
-- If an endpoint fails, the UI displays API error details.
-- PDF answers are generated from extracted text and may be truncated for token safety.
+- Endpoint contracts are stable across providers.
+- `AI_PROVIDER` controls backend routing, not frontend behavior.
+- The image tab supports both URL and base64 image responses.
+- Logger writes to rotating file and console via `logger_wrapper.py`.
