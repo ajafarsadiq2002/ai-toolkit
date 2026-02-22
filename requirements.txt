@@ -1,6 +1,8 @@
 fastapi
 uvicorn[standard]
 openai
+huggingface_hub
+Pillow
 python-multipart
 PyMuPDF
 python-dotenv
